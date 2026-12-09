@@ -93,3 +93,39 @@ def test_step_limit_and_loop_detection(env, tmp_path):
 
     r = run_agent(GOALS["price"], Wander(), br, base, tmp_path, max_steps=10)
     assert r.outcome == "stuck"
+
+
+def test_vision_policy_sends_the_screenshot_and_parses_the_answer(tmp_path):
+    import base64
+    from webagent.policies import ClaudeVisionPolicy
+    img = tmp_path / "s.png"; img.write_bytes(b"\x89PNG-fake")
+    seen = {}
+
+    def create(**kw):
+        seen.update(kw)
+        return SimpleNamespace(content=[SimpleNamespace(text='{"action":"done","value":"Only $25.00","success":true,"reason":"read from banner"}')])
+
+    pol = ClaudeVisionPolicy(client=SimpleNamespace(messages=SimpleNamespace(create=create)))
+    o = obs("t", "SECRET PAGE TEXT", [("link", "Catalog", "catalog.html")]); o.image_path = str(img)
+    a = pol.decide("price?", o, [])
+    blocks = seen["messages"][0]["content"]
+    assert blocks[0]["type"] == "image" and base64.b64decode(blocks[0]["source"]["data"]) == img.read_bytes()
+    assert "SECRET PAGE TEXT" not in blocks[1]["text"] and "Catalog" not in blocks[1]["text"]  # pure vision: pixels only
+    assert a.kind == "done" and "$25" in a.value
+
+
+def test_marked_screenshot_draws_overlay_then_cleans_up(env, tmp_path):
+    br, base = env
+    br.goto(f"{base}/catalog.html")
+    br.observe()
+    plain, marked = tmp_path / "a.png", tmp_path / "b.png"
+    br.screenshot(str(plain)); br.screenshot_marked(str(marked))
+    assert plain.read_bytes() != marked.read_bytes()                       # boxes were drawn
+    assert br.page.evaluate("document.querySelectorAll('.__wa_mark').length") == 0  # and removed
+
+
+def test_goal_whose_answer_is_only_in_pixels_defeats_the_text_policy(env, tmp_path):
+    from webagent.agent import run_agent
+    br, base = env
+    r = run_agent(GOALS["gift"], HeuristicPolicy(), br, base, tmp_path)
+    assert r.outcome != "success"      # text mode cannot read a <canvas>; it must not pretend it can

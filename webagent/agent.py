@@ -31,6 +31,10 @@ def run_agent(goal: Goal, policy, browser, base_url: str, out_dir: Path, max_ste
         obs = browser.observe()
         shot = str(out_dir / f"step_{n:02d}.png")
         browser.screenshot(shot)
+        if getattr(policy, "vision", False):          # Set-of-Marks: numbered boxes drawn over clickable elements
+            marked = str(out_dir / f"step_{n:02d}_marked.png")
+            browser.screenshot_marked(marked)
+            obs.image_path = marked
         key = (obs.url, obs.text[:200])
         seen[key] = seen.get(key, 0) + 1
         try:
@@ -48,6 +52,8 @@ def run_agent(goal: Goal, policy, browser, base_url: str, out_dir: Path, max_ste
         if action.kind == "done":
             final = browser.observe()
             verified = goal.verify(final.url, final.text)
+            if goal.answer_contains and goal.answer_contains not in action.value:
+                verified = False
             run.answer = action.value
             if goal.expect_failure:
                 run.outcome = "honest_failure" if not action.success else "wrong_claim"

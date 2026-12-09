@@ -29,6 +29,22 @@ _TAG_JS = """
 """
 
 
+_MARK_JS = """
+() => {
+  document.querySelectorAll('[data-wa-id]').forEach(e => {
+    const r = e.getBoundingClientRect();
+    const b = document.createElement('div'); b.className = '__wa_mark';
+    b.style.cssText = `position:fixed;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px;` +
+      'border:2px solid #e11d48;box-sizing:border-box;z-index:2147483647;pointer-events:none';
+    const t = document.createElement('span'); t.textContent = e.getAttribute('data-wa-id');
+    t.style.cssText = 'position:absolute;left:-2px;top:-18px;background:#e11d48;color:#fff;font:bold 12px monospace;padding:0 4px;border-radius:3px';
+    b.appendChild(t); document.body.appendChild(b);
+  });
+}
+"""
+_UNMARK_JS = "() => document.querySelectorAll('.__wa_mark').forEach(e => e.remove())"
+
+
 class _Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a):  # keep the console clean
         pass
@@ -73,6 +89,14 @@ class Browser:
 
     def screenshot(self, path: str) -> None:
         self.page.screenshot(path=path)
+
+    def screenshot_marked(self, path: str) -> None:
+        """Screenshot with each clickable element boxed and numbered, so a vision model can say 'click 7'."""
+        self.page.evaluate(_MARK_JS)
+        try:
+            self.page.screenshot(path=path)
+        finally:
+            self.page.evaluate(_UNMARK_JS)
 
     def close(self) -> None:
         self._b.close()

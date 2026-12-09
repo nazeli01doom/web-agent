@@ -43,6 +43,23 @@ GOAL: Add the Ceramic mug to the cart
   -> HONEST_FAILURE
 ```
 
+## Vision mode (text vs. pixels)
+
+`ClaudeVisionPolicy` gives the model a **screenshot** instead of page text. Clickable elements are boxed and numbered
+on the image (Set-of-Marks prompting), so the model can still answer "click 7". `use_text=True` adds the element list
+(vision+text); the default is pure vision.
+
+The goal `gift` ("Find the price of the Gift card") is built to need it: the price is drawn into a `<canvas>`, so it is
+not in the page text at all. The text-only heuristic policy gets there and honestly fails.
+
+```bash
+python -m webagent.compare     # same goals, text vs vision; adds Claude columns when ANTHROPIC_API_KEY is set
+```
+
+**Status, stated plainly:** the vision pipeline (marked screenshots, image request format, parsing, the canvas goal) is
+implemented and unit-tested, and the text baseline fails the canvas goal as designed. **I have not yet run it against a
+live vision model**, so there are no vision accuracy numbers here. Run `compare` with a key to produce them.
+
 ## Design decisions (what makes it more than a demo)
 
 - **Observation is an interface, not a screenshot.** Every visible link/button/input gets a numeric id; the policy
@@ -71,6 +88,7 @@ client only. No login flows, popups, iframes or CAPTCHAs; it will not try to byp
 | `webagent/agent.py` | the loop, verification, loop/step-limit guards |
 | `webagent/report.py` | HTML report with screenshots |
 | `site/` | the demo shop |
-| `tests/` | 9 tests incl. real-browser end-to-end |
+| `webagent/compare.py` | text vs vision comparison table |
+| `tests/` | 12 tests incl. real-browser end-to-end |
 
 Built with Claude Code as a pair programmer; design decisions and evaluation approach are mine.

@@ -18,6 +18,7 @@ class Observation:
     title: str
     text: str
     elements: List[Element]
+    image_path: str = ""      # marked screenshot, set only for vision policies
 
 
 @dataclass
@@ -43,4 +44,5 @@ class Goal:
     text: str
     start: str                                          # relative page, e.g. "index.html"
     verify: Callable[[str, str], bool] = lambda url, text: False   # judge success from the FINAL page, not from the policy's claim
+    answer_contains: str = ""                         # if set, a success claim must include this text in its answer
     expect_failure: bool = False                        # goal is impossible by design (agent must say so)
