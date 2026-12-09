@@ -43,4 +43,4 @@ a{{color:#a5b4fc}}section{{margin:40px 0}}.b{{color:#052e16;padding:2px 10px;bor
 <p>Each card is a real run in headless Chrome against a local demo shop. The agent sees page text and a list of clickable
 elements, picks an action, and repeats. Success is verified on the final page, not taken on the agent's word.</p>
 {''.join(cards)}
-<p><a href="https://github.com/mkkdmkmk/web-agent">Source on GitHub</a></p></html>"""
+<p><a href="https://github.com/nazeli01doom/web-agent">Source on GitHub</a></p></html>"""

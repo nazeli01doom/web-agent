@@ -3,7 +3,7 @@
 > A browser agent in ~300 lines. You give it a goal in plain words; it looks at the page, picks an action, acts, and repeats
 > in a real Chrome until the goal is reached, proven impossible, or it runs out of steps.
 
-**[See the runs with step-by-step screenshots](https://mkkdmkmk.github.io/web-agent/)**
+**[See the runs with step-by-step screenshots](https://nazeli01doom.github.io/web-agent/)**
 
 ```mermaid
 flowchart LR
