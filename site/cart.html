@@ -1,0 +1,5 @@
+<!doctype html><html><meta charset="utf-8"><title>Cart - Tinyshop</title>
+<style>body{font:16px system-ui;max-width:640px;margin:40px auto;padding:0 16px}nav a{margin-right:14px}</style>
+<nav><a href="index.html">Home</a><a href="catalog.html">Catalog</a><a href="about.html">About</a></nav>
+<h1>Cart</h1><p id="c">Loading...</p>
+<script>var i=new URLSearchParams(location.search).get("item");document.getElementById("c").textContent=i?("Added to cart: "+i):"Your cart is empty."</script></html>
